@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Password Generator</title>
 <style>
-  body { font-family: Arial, sans-serif; background: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; }
-  .container { background: #fff; padding: 20px 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center; width: 90%; max-width: 400px; }
-  button { background: #007bff; color: #fff; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px; }
+  body { font-family: Arial, sans-serif; background: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; margin:0; }
+  .container { background: #fff; padding: 25px 30px; border-radius: 15px; box-shadow: 0 6px 12px rgba(0,0,0,0.25); text-align: center; width: 90%; max-width: 400px; }
+  #password { font-size: 1.8em; margin: 25px 0; word-break: break-word; color:#333; }
+  button { background: #007bff; color: #fff; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size:16px; transition:0.2s; }
   button:disabled { background: #ccc; cursor: not-allowed; }
-  #password { font-size: 1.5em; margin: 20px 0; word-break: break-word; }
+  button:hover:not(:disabled) { background: #0056b3; }
 </style>
 </head>
 <body>
 <div class="container">
-  <h2>Your Password</h2>
+  <h2>Password</h2>
   <div id="password">Loading...</div>
   <button id="copyBtn" disabled>Copy Password</button>
 </div>
@@ -40,28 +41,36 @@
   const urlParams = new URLSearchParams(window.location.search);
   const uid = urlParams.get('uid');
 
+  const passwordDiv = document.getElementById('password');
+  const copyBtn = document.getElementById('copyBtn');
+
   if(!uid){
-    document.getElementById('password').innerText = "Invalid UID!";
+    passwordDiv.innerText = "Invalid UID!";
   } else {
     const passRef = db.ref(`keyG/user/${uid}/pass`);
     passRef.once('value').then(snapshot => {
       const password = snapshot.val();
       if(password){
-        document.getElementById('password').innerText = password;
-        const copyBtn = document.getElementById('copyBtn');
+        passwordDiv.innerText = password;
         copyBtn.disabled = false;
 
         copyBtn.addEventListener('click', () => {
           navigator.clipboard.writeText(password).then(() => {
             copyBtn.innerText = "Copied!";
             copyBtn.disabled = true;
-            // Notify App
+            // Notify App that password is copied
             window.location.href = `myapp://copied?uid=${uid}`;
+          }).catch(err => {
+            alert("Copy failed! Please try again.");
           });
         });
+
       } else {
-        document.getElementById('password').innerText = "Password not found!";
+        passwordDiv.innerText = "Password not found!";
       }
+    }).catch(err=>{
+      passwordDiv.innerText = "Error fetching password!";
+      console.error(err);
     });
   }
 </script>
