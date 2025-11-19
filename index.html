@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Generator</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; }
+  .container { background: #fff; padding: 20px 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center; width: 90%; max-width: 400px; }
+  button { background: #007bff; color: #fff; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px; }
+  button:disabled { background: #ccc; cursor: not-allowed; }
+  #password { font-size: 1.5em; margin: 20px 0; word-break: break-word; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Your Password</h2>
+  <div id="password">Loading...</div>
+  <button id="copyBtn" disabled>Copy Password</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+  // Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyBRdoRcOPvCOFJMthBA7rS_J8Bx1ZWWU3g",
+    authDomain: "appdatasave-bf93d.firebaseapp.com",
+    databaseURL: "https://appdatasave-bf93d-default-rtdb.firebaseio.com",
+    projectId: "appdatasave-bf93d",
+    storageBucket: "appdatasave-bf93d.appspot.com",
+    messagingSenderId: "401545013632",
+    appId: "1:401545013632:web:bc631e7813f8d6364db965"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  // Get UID from URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const uid = urlParams.get('uid');
+
+  if(!uid){
+    document.getElementById('password').innerText = "Invalid UID!";
+  } else {
+    const passRef = db.ref(`keyG/user/${uid}/pass`);
+    passRef.once('value').then(snapshot => {
+      const password = snapshot.val();
+      if(password){
+        document.getElementById('password').innerText = password;
+        const copyBtn = document.getElementById('copyBtn');
+        copyBtn.disabled = false;
+
+        copyBtn.addEventListener('click', () => {
+          navigator.clipboard.writeText(password).then(() => {
+            copyBtn.innerText = "Copied!";
+            copyBtn.disabled = true;
+            // Notify App
+            window.location.href = `myapp://copied?uid=${uid}`;
+          });
+        });
+      } else {
+        document.getElementById('password').innerText = "Password not found!";
+      }
+    });
+  }
+</script>
+</body>
+</html>
